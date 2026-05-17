@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Social Trainer" />
+  <meta name="theme-color" content="#111111" />
+  <title>Social Trainer</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0d0d0d;
+      color: #e5e5e5;
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      padding-bottom: 60px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button { font-family: 'DM Sans', sans-serif; cursor: pointer; }
+    textarea { font-family: 'DM Sans', sans-serif; }
+
+    #header {
+      background: #111;
+      border-bottom: 1px solid #222;
+      padding: 20px 20px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .header-label { font-size: 11px; letter-spacing: 3px; color: #555; text-transform: uppercase; margin-bottom: 4px; }
+    .header-date { font-size: 13px; color: #888; margin-bottom: 10px; font-weight: 500; }
+    .header-row { display: flex; justify-content: space-between; align-items: center; }
+    .points-display { font-family: 'Bebas Neue'; font-size: 38px; line-height: 1; }
+    .points-unit { font-size: 16px; color: #444; font-family: 'DM Sans'; }
+    .streak-box { text-align: right; }
+    .streak-label { font-size: 11px; color: #555; }
+    .streak-value { font-family: 'Bebas Neue'; font-size: 28px; color: #f97316; }
+
+    .bar-labels { display: flex; justify-content: space-between; font-size: 11px; color: #555; margin: 12px 0 5px; }
+    .bar-track { height: 6px; background: #222; border-radius: 3px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 3px; transition: width 0.4s ease; }
+    .level-label { text-align: center; margin-top: 8px; font-size: 13px; font-weight: 600; }
+
+    #tabs { display: flex; border-bottom: 1px solid #1a1a1a; background: #111; }
+    .tab-btn {
+      flex: 1; padding: 12px 0; background: none; border: none; border-bottom: 2px solid transparent;
+      font-size: 13px; font-weight: 600; cursor: pointer; color: #555; transition: color 0.15s;
+    }
+    .tab-btn.active { color: #e5e5e5; border-bottom-color: #f97316; }
+
+    #content { padding: 20px 16px; }
+
+    .section-label { font-size: 10px; letter-spacing: 2px; color: #555; text-transform: uppercase; margin-bottom: 10px; }
+
+    .eye-card {
+      border-radius: 12px; padding: 14px 16px; margin-bottom: 20px;
+      display: flex; align-items: center; justify-content: space-between;
+      border: 1px solid #222; background: #111; transition: all 0.2s;
+    }
+    .eye-card.done { background: #052e16; border-color: #4ade80; }
+    .eye-title { font-size: 15px; font-weight: 600; margin-bottom: 3px; }
+    .eye-sub { font-size: 11px; color: #555; }
+    .eye-btn {
+      width: 44px; height: 44px; border-radius: 50%; border: 2px solid #333;
+      background: transparent; color: #555; font-size: 20px;
+      display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+    }
+    .eye-btn.done { background: #4ade80; border-color: #4ade80; color: #000; }
+
+    .action-btn {
+      width: 100%; background: #111; border: 1px solid #1e1e1e;
+      border-radius: 12px; padding: 13px 16px; display: flex; justify-content: space-between;
+      align-items: center; text-align: left; margin-bottom: 10px; transition: border-color 0.15s;
+    }
+    .action-btn:active { border-color: #333; }
+    .action-label { color: #e5e5e5; font-size: 14px; font-weight: 500; }
+    .action-pts { color: #facc15; font-family: 'Bebas Neue'; font-size: 20px; min-width: 40px; text-align: right; }
+
+    .picker-card {
+      background: #161616; border: 1px solid #2a2a2a; border-radius: 12px;
+      padding: 12px 14px; margin-bottom: 10px;
+    }
+    .picker-title { font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+    .picker-btns { display: flex; gap: 8px; }
+    .pts-btn {
+      flex: 1; padding: 10px 0; background: #1e1e1e; border: 1px solid #333;
+      border-radius: 8px; color: #facc15; font-family: 'Bebas Neue'; font-size: 22px;
+    }
+    .pts-btn:active { background: #2a2a2a; }
+    .cancel-btn {
+      padding: 10px 14px; background: none; border: 1px solid #222;
+      border-radius: 8px; color: #555; font-size: 13px;
+    }
+
+    #undo-row { display: flex; justify-content: flex-end; margin: 16px 0; }
+    .undo-btn {
+      padding: 8px 16px; background: #1a1a1a; border: 1px solid #2a2a2a;
+      border-radius: 8px; color: #888; font-size: 12px;
+    }
+    .undo-btn:active { background: #222; }
+
+    #log-section { margin-top: 16px; }
+    .log-entry { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #1a1a1a; font-size: 13px; }
+    .log-time { color: #888; }
+    .log-pts { color: #facc15; font-weight: 600; }
+
+    #note-section { margin-top: 24px; }
+    #note-input {
+      width: 100%; background: #111; border: 1px solid #222; border-radius: 10px;
+      color: #e5e5e5; font-size: 13px; padding: 12px; resize: none; height: 90px; outline: none;
+    }
+    #save-btn {
+      margin-top: 8px; padding: 9px 20px; background: #1a1a1a; border: 1px solid #2a2a2a;
+      border-radius: 8px; color: #888; font-size: 13px; transition: all 0.2s;
+    }
+    #save-btn.saved { background: #052e16; border-color: #4ade80; color: #4ade80; }
+
+    /* Week tab */
+    .week-day { margin-bottom: 14px; }
+    .week-row { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; }
+    .week-bar-track { height: 8px; background: #1a1a1a; border-radius: 4px; overflow: hidden; }
+    .week-bar-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+    .week-summary { margin-top: 20px; background: #111; border: 1px solid #1e1e1e; border-radius: 12px; padding: 14px 16px; }
+    .summary-grid { display: flex; gap: 12px; margin-top: 10px; }
+    .summary-cell { flex: 1; text-align: center; }
+    .summary-num { font-family: 'Bebas Neue'; font-size: 28px; }
+    .summary-lbl { font-size: 11px; color: #555; }
+  </style>
+</head>
+<body>
+
+<div id="header">
+  <div class="header-label">Social Trainer</div>
+  <div class="header-date" id="header-date"></div>
+  <div class="header-row">
+    <div class="points-display" id="points-display">0 <span class="points-unit">Punkte</span></div>
+    <div class="streak-box">
+      <div class="streak-label">🔥 Streak</div>
+      <div class="streak-value" id="streak-display">0</div>
+    </div>
+  </div>
+  <div class="bar-labels">
+    <span>0</span>
+    <span style="color:#4ade80">7</span>
+    <span style="color:#facc15">11</span>
+    <span style="color:#f97316">16+</span>
+  </div>
+  <div class="bar-track"><div class="bar-fill" id="bar-fill"></div></div>
+  <div class="level-label" id="level-label"></div>
+</div>
+
+<div id="tabs">
+  <button class="tab-btn active" onclick="switchTab('today')">Heute</button>
+  <button class="tab-btn" onclick="switchTab('week')">Woche</button>
+</div>
+
+<div id="content"></div>
+
+<script>
+const ACTIONS = [
+  { id: "simple_q", label: "Einfache Frage stellen", points: 1, fixed: true },
+  { id: "hard_q", label: "Schwierige Frage stellen", points: 2, fixed: true },
+  { id: "compliment", label: "Kompliment machen", points: [2, 3], fixed: false },
+  { id: "embarrassing", label: "Was Peinliches fragen / machen", points: [3, 4, 5], fixed: false },
+  { id: "number", label: "Nach Nummer fragen", points: 5, fixed: true },
+  { id: "rejection", label: "Ablehnung kassiert & weitergemacht", points: 3, fixed: true },
+];
+
+const LEVELS = [
+  { min: 0,  max: 6,    label: "Nicht bestanden", color: "#555",    emoji: "—" },
+  { min: 7,  max: 10,   label: "Bestanden",        color: "#4ade80", emoji: "✅" },
+  { min: 11, max: 15,   label: "Sehr gut",          color: "#facc15", emoji: "⭐" },
+  { min: 16, max: 9999, label: "Gott Modus",        color: "#f97316", emoji: "👑" },
+];
+
+let currentTab = "today";
+let pendingAction = null;
+
+function getTodayKey() { return new Date().toISOString().slice(0, 10); }
+
+function getWeekKeys() {
+  const keys = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    keys.push(d.toISOString().slice(0, 10));
+  }
+  return keys;
+}
+
+function loadData() {
+  try { return JSON.parse(localStorage.getItem("social_trainer") || "{}"); }
+  catch { return {}; }
+}
+
+function saveData(data) { localStorage.setItem("social_trainer", JSON.stringify(data)); }
+
+function getDayData(data, key) {
+  return data[key] || { points: 0, eyeContact: false, log: [], note: "" };
+}
+
+function getLevel(pts) { return LEVELS.find(l => pts >= l.min && pts <= l.max) || LEVELS[0]; }
+
+function calcPoints(day) {
+  let t = day.eyeContact ? 1 : 0;
+  for (const e of day.log) t += e.pts;
+  return t;
+}
+
+function calcStreak(data) {
+  const todayKey = getTodayKey();
+  let streak = 0;
+  const today = getDayData(data, todayKey);
+  if (today.points >= 7) streak++;
+  let d = new Date(); d.setDate(d.getDate() - 1);
+  while (true) {
+    const key = d.toISOString().slice(0, 10);
+    const day = getDayData(data, key);
+    if (day.points >= 7) { streak++; d.setDate(d.getDate() - 1); }
+    else break;
+  }
+  return streak;
+}
+
+function updateHeader() {
+  const data = loadData();
+  const today = getDayData(data, getTodayKey());
+  const pts = today.points;
+  const lv = getLevel(pts);
+  const streak = calcStreak(data);
+
+  const now = new Date();
+  const dateStr = now.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
+  document.getElementById("header-date").textContent = dateStr;
+
+  document.getElementById("points-display").innerHTML = `<span style="color:${lv.color}">${pts}</span> <span class="points-unit">Punkte</span>`;
+  document.getElementById("streak-display").textContent = streak;
+  const fill = document.getElementById("bar-fill");
+  fill.style.width = Math.min((pts / 20) * 100, 100) + "%";
+  fill.style.background = pts >= 16 ? "linear-gradient(90deg,#4ade80,#f97316)" : pts >= 11 ? "linear-gradient(90deg,#4ade80,#facc15)" : "#4ade80";
+  const ll = document.getElementById("level-label");
+  ll.textContent = lv.emoji + " " + lv.label;
+  ll.style.color = lv.color;
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  pendingAction = null;
+  document.querySelectorAll(".tab-btn").forEach((b, i) => {
+    b.classList.toggle("active", (i === 0 && tab === "today") || (i === 1 && tab === "week"));
+  });
+  render();
+}
+
+function render() {
+  updateHeader();
+  if (currentTab === "today") renderToday();
+  else renderWeek();
+}
+
+function renderToday() {
+  const data = loadData();
+  const today = getDayData(data, getTodayKey());
+  const content = document.getElementById("content");
+
+  let html = "";
+
+  // Eye contact
+  html += `<div class="eye-card ${today.eyeContact ? "done" : ""}" id="eye-card">
+    <div>
+      <div class="section-label" style="margin-bottom:3px">Daily Habit</div>
+      <div class="eye-title">👁️ Augenkontakt gehalten</div>
+      <div class="eye-sub">1 Punkt · 1× täglich</div>
+    </div>
+    <button class="eye-btn ${today.eyeContact ? "done" : ""}" onclick="toggleEye()">${today.eyeContact ? "✓" : "○"}</button>
+  </div>`;
+
+  // Actions label
+  html += `<div class="section-label">Aktionen</div>`;
+
+  // Actions
+  for (const action of ACTIONS) {
+    if (pendingAction && pendingAction.id === action.id) {
+      const pts = Array.isArray(action.points) ? action.points : [action.points];
+      html += `<div class="picker-card">
+        <div class="picker-title">${action.label}</div>
+        <div class="picker-btns">
+          ${pts.map(p => `<button class="pts-btn" onclick="addAction('${action.id}',${p})">+${p}</button>`).join("")}
+          <button class="cancel-btn" onclick="cancelPicker()">✕</button>
+        </div>
+      </div>`;
+    } else {
+      const ptsLabel = Array.isArray(action.points)
+        ? `+${action.points[0]}–${action.points[action.points.length - 1]}`
+        : `+${action.points}`;
+      html += `<button class="action-btn" onclick="handleAction('${action.id}')">
+        <span class="action-label">${action.label}</span>
+        <span class="action-pts">${ptsLabel}</span>
+      </button>`;
+    }
+  }
+
+  // Undo
+  if (today.log.length > 0 || today.eyeContact) {
+    html += `<div id="undo-row"><button class="undo-btn" onclick="undoLast()">↩ Letzte Aktion rückgängig</button></div>`;
+  }
+
+  // Log
+  if (today.log.length > 0) {
+    html += `<div id="log-section"><div class="section-label">Heute gemacht</div>`;
+    const reversed = [...today.log].reverse();
+    for (const entry of reversed) {
+      html += `<div class="log-entry"><span class="log-time">${entry.time} — ${entry.label}</span><span class="log-pts">+${entry.pts}</span></div>`;
+    }
+    html += `</div>`;
+  }
+
+  // Note
+  html += `<div id="note-section">
+    <div class="section-label">Notiz zum Tag</div>
+    <textarea id="note-input" placeholder="Was lief gut? Was war schwierig?">${today.note || ""}</textarea>
+    <button id="save-btn" onclick="saveNote()">Speichern</button>
+  </div>`;
+
+  content.innerHTML = html;
+}
+
+function renderWeek() {
+  const data = loadData();
+  const todayKey = getTodayKey();
+  const weekKeys = getWeekKeys();
+  const weekMax = Math.max(...weekKeys.map(k => getDayData(data, k).points), 16);
+  const streak = calcStreak(data);
+
+  let html = `<div class="section-label">Letzte 7 Tage</div>`;
+
+  for (const key of weekKeys) {
+    const day = getDayData(data, key);
+    const lv = getLevel(day.points);
+    const isToday = key === todayKey;
+    const barW = weekMax > 0 ? (day.points / weekMax) * 100 : 0;
+    const label = isToday ? "Heute" : new Date(key + "T12:00:00").toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric" });
+
+    html += `<div class="week-day">
+      <div class="week-row">
+        <span style="color:${isToday ? "#e5e5e5" : "#666"};font-weight:${isToday ? 600 : 400}">${label}</span>
+        <span style="color:${lv.color};font-weight:600">${lv.emoji} ${day.points} Pkt</span>
+      </div>
+      <div class="week-bar-track">
+        <div class="week-bar-fill" style="width:${barW}%;background:${lv.color};opacity:${day.points === 0 ? 0.2 : 1}"></div>
+      </div>
+    </div>`;
+  }
+
+  const weekTotal = weekKeys.reduce((sum, k) => sum + getDayData(data, k).points, 0);
+  const weekPassed = weekKeys.filter(k => getDayData(data, k).points >= 7).length;
+
+  html += `<div class="week-summary">
+    <div class="section-label">Woche gesamt</div>
+    <div class="summary-grid">
+      <div class="summary-cell"><div class="summary-num" style="color:#e5e5e5">${weekTotal}</div><div class="summary-lbl">Punkte</div></div>
+      <div class="summary-cell"><div class="summary-num" style="color:#4ade80">${weekPassed}</div><div class="summary-lbl">Bestanden</div></div>
+      <div class="summary-cell"><div class="summary-num" style="color:#f97316">${streak}🔥</div><div class="summary-lbl">Streak</div></div>
+    </div>
+  </div>`;
+
+  document.getElementById("content").innerHTML = html;
+}
+
+function toggleEye() {
+  const data = loadData();
+  const key = getTodayKey();
+  const day = getDayData(data, key);
+  day.eyeContact = !day.eyeContact;
+  day.points = calcPoints(day);
+  data[key] = day;
+  saveData(data);
+  render();
+}
+
+function handleAction(id) {
+  const action = ACTIONS.find(a => a.id === id);
+  if (action.fixed) {
+    doAddAction(id, action.points);
+  } else {
+    pendingAction = action;
+    render();
+  }
+}
+
+function cancelPicker() { pendingAction = null; render(); }
+
+function addAction(id, pts) {
+  doAddAction(id, pts);
+  pendingAction = null;
+}
+
+function doAddAction(id, pts) {
+  const data = loadData();
+  const key = getTodayKey();
+  const day = getDayData(data, key);
+  const action = ACTIONS.find(a => a.id === id);
+  const time = new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+  day.log.push({ id, label: action.label, pts, time });
+  day.points = calcPoints(day);
+  data[key] = day;
+  saveData(data);
+  render();
+}
+
+function undoLast() {
+  const data = loadData();
+  const key = getTodayKey();
+  const day = getDayData(data, key);
+  if (day.log.length > 0) {
+    day.log.pop();
+  } else if (day.eyeContact) {
+    day.eyeContact = false;
+  }
+  day.points = calcPoints(day);
+  data[key] = day;
+  saveData(data);
+  render();
+}
+
+function saveNote() {
+  const note = document.getElementById("note-input").value;
+  const data = loadData();
+  const key = getTodayKey();
+  const day = getDayData(data, key);
+  day.note = note;
+  data[key] = day;
+  saveData(data);
+  const btn = document.getElementById("save-btn");
+  btn.textContent = "✓ Gespeichert";
+  btn.classList.add("saved");
+  setTimeout(() => { btn.textContent = "Speichern"; btn.classList.remove("saved"); }, 1500);
+}
+
+// Init
+render();
+</script>
+</body>
+</html>
